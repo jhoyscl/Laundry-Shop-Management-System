@@ -830,6 +830,10 @@ input {
   }
 }
 
+
+/* CSS-only Main Menu drawer (no JavaScript)
+   A hidden checkbox stores the open/closed state.
+   The menu button, backdrop and close button are <label>s that toggle it. */
 .menu-state {
   position: absolute;
   width: 1px;
@@ -965,4 +969,34 @@ tfoot td {
   .payments-summary {
     margin: 12px 0 14px;
   }
+}
+
+
+/* Customers Page: Edit + Delete buttons side by side */
+.customer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;   /* centers Edit + Delete inside the cell */
+}
+
+/* Centers the "Action" heading above the two buttons */
+#customers th:last-child {
+  text-align: center;
+}
+
+/* Plain white Edit button with dark green text */
+.btn-edit-customer {
+  background: #ffffff;
+  color: #006400;
+  border: 1px solid #006400;
+}
+
+.btn-edit-customer:hover {
+  background: #f4f8f8;
+}
+
+.btn-edit-customer:focus-visible {
+  outline: 2px solid #006400;
+  outline-offset: 2px;
 }
