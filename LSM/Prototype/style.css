@@ -830,10 +830,6 @@ input {
   }
 }
 
-
-/* CSS-only Main Menu drawer (no JavaScript)
-   A hidden checkbox stores the open/closed state.
-   The menu button, backdrop and close button are <label>s that toggle it. */
 .menu-state {
   position: absolute;
   width: 1px;
