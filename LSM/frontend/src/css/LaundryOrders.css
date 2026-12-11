@@ -1,0 +1,403 @@
+
+/* ===== Edit Laundry Order Modal ===== */
+
+.edit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(18, 35, 43, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.edit-modal {
+  width: 100%;
+  max-width: 510px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.edit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.edit-modal-header h2 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #12232b;
+}
+
+.edit-modal-close {
+  background: transparent;
+  border: none;
+  color: #555555;
+  font-size: 25px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.edit-modal-close:hover {
+  color: #d1344a;
+}
+
+/* Modal Form Layout */
+
+.edit-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.edit-modal .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-modal .form-field label {
+  color: #12232b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edit-modal .form-field input,
+.edit-modal .form-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid #cfe0e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #12232b;
+  font: 14px Arial, sans-serif;
+}
+
+.edit-modal .form-field input:focus,
+.edit-modal .form-field select:focus {
+  outline: none;
+  border-color: #0f4c5c;
+}
+
+.edit-modal .edit-notes {
+  grid-column: 1 / -1;
+}
+
+/* Modal Buttons */
+
+.edit-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.edit-cancel-btn,
+.edit-save-btn {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-cancel-btn {
+  background: #eeeeee;
+  color: #333333;
+}
+
+.edit-cancel-btn:hover {
+  background: #dddddd;
+}
+
+.edit-save-btn {
+  background: #0f4c5c;
+  color: #ffffff;
+}
+
+.edit-save-btn:hover {
+  background: #246675;
+}
+
+/* Responsive Modal */
+
+@media (max-width: 500px) {
+  .edit-modal {
+    padding: 18px;
+  }
+
+  .edit-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-modal .edit-notes {
+    grid-column: auto;
+  }
+}
+
+/* ===== LAUNDRY ORDERS TABLE ===== */
+
+.orders-content > .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0 22px;
+}
+
+.orders-content .orders-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: #ffffff;
+}
+
+.orders-content .orders-table th,
+.orders-content .orders-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #cfe0e1;
+  font-size: 13px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.orders-content .orders-table th {
+  background: #f4f8f8;
+  color: #12232b;
+  text-align: left;
+  font-weight: 600;
+}
+
+.orders-content .orders-table td {
+  background: #ffffff;
+  color: #12232b;
+}
+
+.orders-content .orders-table th.num,
+.orders-content .orders-table td.num {
+  text-align: right;
+}
+
+.orders-content .orders-table th:last-child,
+.orders-content .orders-table td.actions-cell {
+  text-align: center;
+}
+
+/* ===== ACTION BUTTONS ===== */
+
+.orders-content .order-action-btn {
+  display: inline-block;
+  min-width: 42px;
+  margin: 2px;
+  padding: 8px 11px;
+  border: 1px solid;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.orders-content .btn-edit-order {
+  background: #ffffff;
+  color: #006400;
+  border-color: #006400;
+}
+
+.orders-content .btn-edit-order:hover {
+  background: #f4f8f8;
+}
+
+.orders-content .btn-delete-order {
+  background: #ffffff;
+  color: #d1344a;
+  border-color: #d1344a;
+}
+
+.orders-content .btn-delete-order:hover {
+  background: #fbe5e8;
+}
+
+/* ===== ORDER ITEMS TABLE ===== */
+
+.orders-content .order-items-panel {
+  width: 100%;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #cfe0e1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.orders-content .order-items-panel h2 {
+  margin-bottom: 16px;
+  font-size: 17px;
+  color: #12232b;
+}
+
+.orders-content .order-items-panel .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.orders-content .items-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: #ffffff;
+}
+
+.orders-content .items-table th,
+.orders-content .items-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #cfe0e1;
+  font-size: 13px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.orders-content .items-table th {
+  background: #f4f8f8;
+  color: #12232b;
+  text-align: left;
+  font-weight: 600;
+}
+
+.orders-content .items-table td {
+  background: #ffffff;
+  color: #12232b;
+}
+
+.orders-content .items-table th.num,
+.orders-content .items-table td.num {
+  text-align: right;
+}
+
+/* ===== ADD LAUNDRY ORDER FORM ===== */
+
+.orders-content .form-panel {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #cfe0e1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.orders-content .form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.orders-content .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.orders-content .form-field label {
+  color: #5b7078;
+  font-size: 13px;
+}
+
+.orders-content .form-field input,
+.orders-content .field-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid #cfe0e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font: 14px Arial, sans-serif;
+}
+
+.orders-content .form-submit {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-width: 165px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #0f4c5c;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 700px) {
+  .orders-content .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .orders-content .form-submit {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+/* ===== SEARCH AND FILTER ===== */
+
+.orders-search-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.orders-search-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 14px;
+  border: 1px solid #cfe0e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.orders-status-filter {
+  min-width: 160px;
+  padding: 11px 14px;
+  border: 1px solid #cfe0e1;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.orders-clear-filter {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #0f4c5c;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.orders-clear-filter:hover {
+  opacity: 0.85;
+}
+
+/* Responsive Search and Filter */
+
+@media (max-width: 480px) {
+  .orders-search-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-search-input,
+  .orders-status-filter,
+  .orders-clear-filter {
+    width: 100%;
+  }
+}

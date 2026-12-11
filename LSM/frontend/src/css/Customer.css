@@ -1,0 +1,160 @@
+
+.customers-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 24px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.customers-content .heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.customers-content h1 {
+  font: 600 22px var(--font-heading);
+  margin: 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+
+.customers-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.customers-table th,
+.customers-table td {
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.customers-table th {
+  background: #f4f8f8;
+  font-weight: 600;
+}
+
+.customers-table th:last-child {
+  text-align: center;
+}
+
+
+.customer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  min-width: 150px;
+}
+
+/* Buttons */
+.btn {
+  border: 0;
+  border-radius: var(--radius);
+  padding: 10px 15px;
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+
+.btn-edit-customer {
+  background: #ffffff;
+  color: #006400;
+  border: 1px solid #006400;
+}
+
+.btn-delete {
+  display: inline-block;
+  background-color: #ffffff;
+  color: #d1344a;
+  border: 1px solid #d1344a;
+  white-space: nowrap;
+}
+
+.btn-delete:hover {
+  background-color: #fbe5e8;
+}
+
+
+
+/* Add Customer Form */
+.form-panel {
+  margin-top: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.form-panel h2 {
+  font: 600 18px var(--font-heading);
+  margin: 0 0 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.form-grid input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: #ffffff;
+  font: 14px var(--font-body);
+}
+
+.btn-add {
+  background: var(--color-primary);
+  color: #ffffff;
+  min-height: 42px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .customers-content {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .customers-content h1 {
+    font-size: 19px;
+  }
+
+  .customers-table {
+    min-width: 650px;
+  }
+
+  .form-panel {
+    margin-top: 14px;
+    padding: 14px;
+  }
+
+  .form-panel h2 {
+    font-size: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .btn-add {
+    width: 100%;
+  }
+}

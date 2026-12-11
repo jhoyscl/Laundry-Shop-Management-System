@@ -1,0 +1,105 @@
+
+/* Services Page */
+
+.services-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 24px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.services-content .heading-row {
+  margin-bottom: 18px;
+}
+
+.services-table-wrap {
+  margin-top: 16px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.services-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.services-table th,
+.services-table td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.services-table th {
+  background: #f4f8f8;
+  font-weight: 600;
+}
+
+.services-table td:first-child {
+  text-align: left;
+}
+
+.price-input {
+  max-width: 120px;
+  min-height: 36px;
+  text-align: center;
+  padding: 7px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: 14px var(--font-body);
+}
+
+/* Save Price Button */
+.services-content .btn-save {
+  background: #ffffff;
+  color: #006400;
+  border: 1px solid #006400;
+  border-radius: 8px;
+  padding: 9px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.services-content .btn-save:hover {
+  background: #f4f8f8;
+}
+
+.services-content .btn-save:focus-visible {
+  outline: 2px solid #006400;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .services-content {
+    padding: 14px;
+  }
+
+  .services-table {
+    min-width: 600px;
+  }
+
+  .services-table th,
+  .services-table td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .price-input {
+    max-width: 110px;
+    min-height: 34px;
+    padding: 5px;
+    font-size: 12px;
+  }
+
+  .services-content .btn-save {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+}
