@@ -5,6 +5,32 @@ const pool = require("../db");
 
 console.log("LAUNDRY ORDERS ROUTE LOADED");
 
+// VALIDATE DATETIME-LOCAL VALUE
+const isValidDateTime = (value) => {
+  if (typeof value !== "string") return false;
+
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/
+  );
+
+  if (!match) return false;
+
+  const [year, month, day, hour, minute] =
+    match.slice(1).map(Number);
+
+  const date = new Date(
+    Date.UTC(year, month - 1, day, hour, minute)
+  );
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hour &&
+    date.getUTCMinutes() === minute
+  );
+};
+
 // TEST ROUTE
 router.get("/test", (req, res) => {
   res.send("Laundry Orders route is working!");
@@ -46,7 +72,6 @@ router.get("/", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to fetch laundry orders.",
-      error: error.message
     });
   }
 });
@@ -71,7 +96,6 @@ router.get("/items", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to fetch order items.",
-      error: error.message
     });
   }
 });
@@ -79,7 +103,13 @@ router.get("/items", async (req, res) => {
 // GET ITEMS BY ORDER ID
 router.get("/:id/items", async (req, res) => {
   try {
-    const { id } = req.params;
+    const orderId = Number(req.params.id);
+
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return res.status(400).json({
+        message: "Invalid laundry order ID."
+      });
+    }
 
     const result = await pool.query(`
       SELECT
@@ -90,7 +120,7 @@ router.get("/:id/items", async (req, res) => {
         ON oi.service_id = sv.service_id
       WHERE oi.order_id = $1
       ORDER BY oi.item_no
-    `, [id]);
+    `, [orderId]);
 
     res.json(result.rows);
 
@@ -98,17 +128,52 @@ router.get("/:id/items", async (req, res) => {
     console.error("Get order items error:", error);
 
     res.status(500).json({
-      message: "Failed to fetch order items.",
-      error: error.message
+      message: "Failed to fetch order items."
+    });
+  }
+});
+
+// GET LAUNDRY ORDER BY ID
+router.get("/:id", async (req, res) => {
+  const orderId = Number(req.params.id);
+
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({
+      message: "Invalid laundry order ID."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT * FROM laundry_order WHERE order_id = $1",
+      [orderId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Laundry order not found."
+      });
+    }
+
+    return res.json(result.rows[0]);
+
+  } catch (error) {
+    console.error("GET LAUNDRY ORDER BY ID ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch laundry order."
     });
   }
 });
 
 // ADD LAUNDRY ORDER
 router.post("/", async (req, res) => {
-  const client = await pool.connect();
+  let client;
+  let transactionStarted = false;
 
   try {
+    client = await pool.connect();
+
     const {
       customer_id,
       staff_id,
@@ -118,13 +183,92 @@ router.post("/", async (req, res) => {
       items
     } = req.body;
 
-    if (!customer_id || !staff_id || !due_date || !items?.length) {
+    // Validate customer and staff IDs
+    const customerId = Number(customer_id);
+    const staffId = Number(staff_id);
+
+    if (
+      !Number.isInteger(customerId) || customerId <= 0 ||
+      !Number.isInteger(staffId) || staffId <= 0
+    ) {
       return res.status(400).json({
-        message: "Customer, staff, due date, and items are required."
+        message: "Valid customer and staff IDs are required."
+      });
+    }
+// Validate due date
+const validDate = isValidDateTime(due_date);
+
+    if (!validDate) {
+      return res.status(400).json({
+        message: "A valid due date is required."
       });
     }
 
+    // Validate status
+    const orderStatus = status || "Received";
+
+    if (typeof orderStatus !== "string" || !orderStatus.trim()) {
+      return res.status(400).json({
+        message: "A valid order status is required."
+      });
+    }
+
+    // Validate notes
+    if (notes != null && typeof notes !== "string") {
+      return res.status(400).json({
+        message: "Notes must be text."
+      });
+    }
+
+    // Validate items
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        message: "At least one order item is required."
+      });
+    }
+
+    // Validate every item before saving anything
+    const validatedItems = [];
+
+    for (const item of items) {
+      if (!item || typeof item !== "object") {
+        return res.status(400).json({
+          message: "Invalid order item."
+        });
+      }
+
+      const serviceId = Number(item.service_id);
+      const quantity = Number(item.quantity);
+      const unitPrice = Number(item.unit_price);
+
+      const weight =
+        item.weight_kg == null || item.weight_kg === ""
+          ? null
+          : Number(item.weight_kg);
+
+      if (
+        !Number.isInteger(serviceId) || serviceId <= 0 ||
+        !Number.isFinite(quantity) || quantity <= 0 ||
+        !Number.isFinite(unitPrice) || unitPrice < 0 ||
+        (weight !== null &&
+          (!Number.isFinite(weight) || weight <= 0))
+      ) {
+        return res.status(400).json({
+          message: "Invalid service, quantity, price, or weight."
+        });
+      }
+
+      validatedItems.push({
+        serviceId,
+        quantity,
+        unitPrice,
+        weight
+      });
+    }
+
+    // Start transaction only after validation
     await client.query("BEGIN");
+    transactionStarted = true;
 
     const orderResult = await client.query(`
       INSERT INTO laundry_order
@@ -132,36 +276,18 @@ router.post("/", async (req, res) => {
       VALUES ($1, $2, $3, $4, $5)
       RETURNING *
     `, [
-      customer_id,
-      staff_id,
+      customerId,
+      staffId,
       due_date,
-      status || "Received",
+      orderStatus,
       notes || null
     ]);
 
     const order = orderResult.rows[0];
 
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-
-      const quantity = Number(item.quantity);
-      const unitPrice = Number(item.unit_price);
-      const weight = item.weight_kg == null || item.weight_kg === ""
-        ? null
-        : Number(item.weight_kg);
-
-      if (
-        !item.service_id ||
-        !Number.isFinite(quantity) ||
-        quantity <= 0 ||
-        !Number.isFinite(unitPrice) ||
-        unitPrice < 0 ||
-        (weight !== null && (!Number.isFinite(weight) || weight <= 0))
-      ) {
-        throw new Error("Invalid order item details.");
-      }
-
-      const subtotal = quantity * unitPrice;
+    for (let i = 0; i < validatedItems.length; i++) {
+      const item = validatedItems[i];
+      const subtotal = item.quantity * item.unitPrice;
 
       await client.query(`
         INSERT INTO order_item
@@ -170,40 +296,50 @@ router.post("/", async (req, res) => {
       `, [
         order.order_id,
         i + 1,
-        item.service_id,
-        quantity,
-        weight,
-        unitPrice,
+        item.serviceId,
+        item.quantity,
+        item.weight,
+        item.unitPrice,
         subtotal
       ]);
     }
 
     await client.query("COMMIT");
+transactionStarted = false;
 
-    res.status(201).json({
-      message: "Laundry order added successfully.",
-      data: order
-    });
+res.status(201).json({
+  message: "Laundry order added successfully.",
+  data: order
+});
 
-  } catch (error) {
-    await client.query("ROLLBACK");
+} catch (error) {
+  if (client && transactionStarted) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackError) {
+      console.error("Rollback error:", rollbackError);
+    }
+  }
 
-    console.error("Add laundry order error:", error);
+  console.error("Add laundry order error:", error);
 
-    res.status(500).json({
-      message: "Failed to add laundry order.",
-      error: error.message
-    });
+  res.status(500).json({
+    message: "Failed to add laundry order."
+  });
+
 
   } finally {
-    client.release();
+    if (client) {
+      client.release();
+    }
   }
 });
 
 // UPDATE LAUNDRY ORDER
 router.put("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
+    const orderId = Number(req.params.id);
+
     const {
       customer_id,
       staff_id,
@@ -211,6 +347,49 @@ router.put("/:id", async (req, res) => {
       status,
       notes
     } = req.body;
+
+    // Validate order ID
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return res.status(400).json({
+        message: "Invalid laundry order ID."
+      });
+    }
+
+    // Validate customer and staff IDs
+    const customerId = Number(customer_id);
+    const staffId = Number(staff_id);
+
+    if (
+      !Number.isInteger(customerId) || customerId <= 0 ||
+      !Number.isInteger(staffId) || staffId <= 0
+    ) {
+      return res.status(400).json({
+        message: "Valid customer and staff IDs are required."
+      });
+    }
+
+// Validate due date
+const validDate = isValidDateTime(due_date);
+
+    if (!validDate) {
+      return res.status(400).json({
+        message: "A valid due date is required."
+      });
+    }
+
+    // Validate status
+    if (typeof status !== "string" || !status.trim()) {
+      return res.status(400).json({
+        message: "A valid order status is required."
+      });
+    }
+
+    // Validate notes
+    if (notes != null && typeof notes !== "string") {
+      return res.status(400).json({
+        message: "Notes must be text."
+      });
+    }
 
     const result = await pool.query(`
       UPDATE laundry_order
@@ -223,12 +402,12 @@ router.put("/:id", async (req, res) => {
       WHERE order_id = $6
       RETURNING *
     `, [
-      customer_id,
-      staff_id,
+      customerId,
+      staffId,
       due_date,
-      status,
+      status.trim(),
       notes || null,
-      id
+      orderId
     ]);
 
     if (result.rows.length === 0) {
@@ -246,22 +425,26 @@ router.put("/:id", async (req, res) => {
     console.error("Update laundry order error:", error);
 
     res.status(500).json({
-      message: "Failed to update laundry order.",
-      error: error.message
+      message: "Failed to update laundry order."
     });
   }
 });
 
 // DELETE LAUNDRY ORDER
 router.delete("/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
+  const orderId = Number(req.params.id);
 
-    const result = await pool.query(`
-      DELETE FROM laundry_order
-      WHERE order_id = $1
-      RETURNING *
-    `, [id]);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({
+      message: "Invalid laundry order ID."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "DELETE FROM laundry_order WHERE order_id = $1 RETURNING *",
+      [orderId]
+    );
 
     if (result.rows.length === 0) {
       return res.status(404).json({
@@ -269,17 +452,15 @@ router.delete("/:id", async (req, res) => {
       });
     }
 
-    res.json({
-      message: "Laundry order deleted successfully.",
-      data: result.rows[0]
+    return res.json({
+      message: "Laundry order deleted successfully."
     });
 
   } catch (error) {
-    console.error("Delete laundry order error:", error);
+    console.error("DELETE LAUNDRY ORDER ERROR:", error);
 
-    res.status(500).json({
-      message: "Failed to delete laundry order.",
-      error: error.message
+    return res.status(500).json({
+      message: "Unable to delete laundry order."
     });
   }
 });

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "../css/ServiceTypes.css";
+import API_URL from "../config/api";
 
 function ServiceTypes() {
   const [serviceTypes, setServiceTypes] = useState([]);
@@ -10,7 +11,7 @@ function ServiceTypes() {
   // GET SERVICE TYPES
   const fetchServiceTypes = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/service-types");
+      const response = await fetch(`${API_URL}/api/service-types`);
 
       if (!response.ok) {
         throw new Error("Failed to load service types.");
@@ -38,18 +39,15 @@ function ServiceTypes() {
     }
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/service-types",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            type_name: typeName.trim(),
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/service-types`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type_name: typeName.trim(),
+        }),
+      });
 
       const data = await response.json();
 
@@ -76,7 +74,7 @@ function ServiceTypes() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/service-types/${id}`,
+        `${API_URL}/api/service-types/${id}`,
         {
           method: "DELETE",
         }

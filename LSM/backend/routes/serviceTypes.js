@@ -21,8 +21,7 @@ router.get("/", async (req, res) => {
     console.error("Get service types error:", error);
 
     res.status(500).json({
-      message: "Failed to fetch service types.",
-      error: error.message
+      message: "Failed to fetch service types."
     });
   }
 });
@@ -52,7 +51,6 @@ router.post("/", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to add service type.",
-      error: error.message
     });
   }
 });
@@ -85,7 +83,6 @@ router.delete("/:id", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to delete service type. It may already be used by a service.",
-      error: error.message
     });
   }
 });

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "../css/Customer.css";
+import API_URL from "../config/api";
 
 function Customer() {
   const [customers, setCustomers] = useState([]);
@@ -8,12 +9,12 @@ function Customer() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
 
-  const API_URL = "http://localhost:5000/api/customers";
+  const CUSTOMER_API = `${API_URL}/api/customers`;
 
   // GET all customers
   const fetchCustomers = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(CUSTOMER_API);
 
       if (!response.ok) {
         throw new Error("Failed to fetch customers.");
@@ -40,7 +41,7 @@ function Customer() {
     }
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(CUSTOMER_API, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -86,17 +87,20 @@ function Customer() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/${customer.customer_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          full_name: newName,
-          phone: newPhone,
-          address: newAddress,
-        }),
-      });
+      const response = await fetch(
+        `${CUSTOMER_API}/${customer.customer_id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            full_name: newName,
+            phone: newPhone,
+            address: newAddress,
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Failed to update customer.");
@@ -118,7 +122,7 @@ function Customer() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await fetch(`${CUSTOMER_API}/${id}`, {
         method: "DELETE",
       });
 

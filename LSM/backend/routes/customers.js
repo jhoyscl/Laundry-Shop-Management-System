@@ -21,16 +21,28 @@ router.post("/", async (req, res) => {
   try {
     const { full_name, phone, address } = req.body;
 
+    if (
+      typeof full_name !== "string" ||
+      !full_name.trim() ||
+      typeof phone !== "string" ||
+      !phone.trim() ||
+      (address != null && typeof address !== "string")
+    ) {
+      return res.status(400).json({
+        message: "Valid customer name, phone, and address are required."
+      });
+    }
+
     const result = await pool.query(
       `INSERT INTO customer (full_name, phone, address)
        VALUES ($1, $2, $3)
        RETURNING *`,
-      [full_name, phone, address]
+      [full_name.trim(), phone.trim(), address?.trim() || null]
     );
 
     res.status(201).json(result.rows[0]);
   } catch (error) {
-    console.error("Add customer error:", error.message);
+    console.error("Add customer error:", error);
     res.status(500).json({ message: "Failed to add customer." });
   }
 });
@@ -38,15 +50,33 @@ router.post("/", async (req, res) => {
 // PUT update customer
 router.put("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     const { full_name, phone, address } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        message: "Invalid customer ID."
+      });
+    }
+
+    if (
+      typeof full_name !== "string" ||
+      !full_name.trim() ||
+      typeof phone !== "string" ||
+      !phone.trim() ||
+      (address != null && typeof address !== "string")
+    ) {
+      return res.status(400).json({
+        message: "Valid customer name, phone, and address are required."
+      });
+    }
 
     const result = await pool.query(
       `UPDATE customer
        SET full_name = $1, phone = $2, address = $3
        WHERE customer_id = $4
        RETURNING *`,
-      [full_name, phone, address, id]
+      [full_name.trim(), phone.trim(), address?.trim() || null, id]
     );
 
     if (result.rows.length === 0) {
@@ -55,7 +85,7 @@ router.put("/:id", async (req, res) => {
 
     res.json(result.rows[0]);
   } catch (error) {
-    console.error("Update customer error:", error.message);
+    console.error("Update customer error:", error);
     res.status(500).json({ message: "Failed to update customer." });
   }
 });

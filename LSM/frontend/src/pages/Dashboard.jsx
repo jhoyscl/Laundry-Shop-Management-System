@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "../css/Dashboard.css";
+import API_URL from "../config/api";
 
 function Dashboard() {
   const [customers, setCustomers] = useState([]);
@@ -15,9 +16,9 @@ function Dashboard() {
 
       const [customersResponse, ordersResponse, paymentsResponse] =
         await Promise.all([
-          fetch("http://localhost:5000/api/customers"),
-          fetch("http://localhost:5000/api/laundry-orders"),
-          fetch("http://localhost:5000/api/payments"),
+          fetch(`${API_URL}/api/customers`),
+          fetch(`${API_URL}/api/laundry-orders`),
+          fetch(`${API_URL}/api/payments`),
         ]);
 
       if (
@@ -98,9 +99,7 @@ function Dashboard() {
         {summaryCards.map((card) => (
           <article className="summary-card" key={card.title}>
             <p>{card.title}</p>
-            <strong>
-              {loading ? "Loading..." : card.value}
-            </strong>
+            <strong>{loading ? "Loading..." : card.value}</strong>
           </article>
         ))}
       </section>

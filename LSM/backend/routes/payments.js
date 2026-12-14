@@ -30,8 +30,7 @@ router.get("/", async (req, res) => {
     console.error("Fetch payments error:", error);
 
     res.status(500).json({
-      message: "Failed to fetch payments.",
-      error: error.message
+      message: "Failed to fetch payments."
     });
   }
 });
@@ -41,16 +40,27 @@ router.post("/", async (req, res) => {
   try {
     const { order_id, amount, payment_method } = req.body;
 
-    if (!order_id || !amount || Number(amount) <= 0 || !payment_method) {
+    const orderId = Number(order_id);
+    const paymentAmount = Number(amount);
+
+    // VALIDATE PAYMENT DETAILS
+    if (
+      !Number.isInteger(orderId) ||
+      orderId <= 0 ||
+      !Number.isFinite(paymentAmount) ||
+      paymentAmount <= 0 ||
+      typeof payment_method !== "string" ||
+      !payment_method.trim()
+    ) {
       return res.status(400).json({
         message: "Please provide a valid order, amount, and payment method."
       });
     }
 
-    // Check if laundry order exists
+    // CHECK IF LAUNDRY ORDER EXISTS
     const orderCheck = await pool.query(
       "SELECT order_id FROM laundry_order WHERE order_id = $1",
-      [order_id]
+      [orderId]
     );
 
     if (orderCheck.rows.length === 0) {
@@ -59,12 +69,12 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // Insert payment
+    // INSERT PAYMENT
     const result = await pool.query(
       `INSERT INTO payment (order_id, amount, payment_method)
        VALUES ($1, $2, $3)
        RETURNING *`,
-      [order_id, amount, payment_method]
+      [orderId, paymentAmount, payment_method.trim()]
     );
 
     res.status(201).json({
@@ -76,8 +86,7 @@ router.post("/", async (req, res) => {
     console.error("Add payment error:", error);
 
     res.status(500).json({
-      message: "Failed to add payment.",
-      error: error.message
+      message: "Failed to add payment."
     });
   }
 });

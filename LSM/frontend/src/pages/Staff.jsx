@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from "react";
 import "../css/Staff.css";
+import API_URL from "../config/api";
 
-const API_URL = "http://localhost:5000/api/staff";
+const STAFF_API = `${API_URL}/api/staff`;
 
 function Staff() {
   const [staff, setStaff] = useState([]);
@@ -21,7 +22,7 @@ function Staff() {
   // GET STAFF FROM DATABASE
   const fetchStaff = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(STAFF_API);
 
       if (!response.ok) {
         throw new Error("Failed to fetch staff.");
@@ -71,8 +72,8 @@ function Staff() {
 
     try {
       const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
+        ? `${STAFF_API}/${editingId}`
+        : STAFF_API;
 
       const method = editingId ? "PUT" : "POST";
 

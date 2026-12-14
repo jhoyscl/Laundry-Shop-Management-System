@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "../css/Services.css";
+import API_URL from "../config/api";
 
 function Services() {
   const [services, setServices] = useState([]);
@@ -8,7 +9,7 @@ function Services() {
 
   // GET ALL SERVICES
   useEffect(() => {
-    fetch("http://localhost:5000/api/services")
+    fetch(`${API_URL}/api/services`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch services.");
@@ -54,7 +55,7 @@ function Services() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/services/${service.id}`,
+        `${API_URL}/api/services/${service.id}`,
         {
           method: "PUT",
           headers: {

@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "../css/Payments.css";
+import API_URL from "../config/api";
 
 function Payments() {
   const [payments, setPayments] = useState([]);
@@ -16,7 +17,7 @@ function Payments() {
 
   const fetchPayments = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/payments");
+      const response = await fetch(`${API_URL}/api/payments`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch payments.");
@@ -33,7 +34,7 @@ function Payments() {
   const fetchOrders = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/laundry-orders"
+        `${API_URL}/api/laundry-orders`
       );
 
       if (!response.ok) {
@@ -95,7 +96,7 @@ function Payments() {
       setIsSaving(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/payments",
+        `${API_URL}/api/payments`,
         {
           method: "POST",
           headers: {

@@ -6,6 +6,9 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const pool = require("./db");
 
+console.log("SERVER POOL TYPE:", typeof pool);
+console.log("SERVER POOL QUERY:", typeof pool.query);
+
 const customerRoutes = require("./routes/customers");
 const staffRoutes = require("./routes/staff");
 const serviceTypeRoutes = require("./routes/serviceTypes");
@@ -83,13 +86,19 @@ app.get("/api/test-db", async (req, res) => {
   }
 });
 
-const PORT = 5000;
+// LOCAL SERVER
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
 
-const server = app.listen(PORT, "127.0.0.1", () => {
-  console.log("SERVER ADDRESS:", server.address());
-  console.log(`Server running on port ${PORT}`);
-});
+  const server = app.listen(PORT, "127.0.0.1", () => {
+    console.log("SERVER ADDRESS:", server.address());
+    console.log(`Server running on port ${PORT}`);
+  });
 
-server.on("error", (error) => {
-  console.error("SERVER ERROR:", error);
-});
+  server.on("error", (error) => {
+    console.error("SERVER ERROR:", error);
+  });
+}
+
+// EXPORT EXPRESS APP FOR VERCEL
+module.exports = app;

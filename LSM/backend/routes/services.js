@@ -23,7 +23,6 @@ router.get("/", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to fetch services.",
-      error: error.message
     });
   }
 });
@@ -69,7 +68,6 @@ router.put("/:id", async (req, res) => {
 
     res.status(500).json({
       message: "Failed to update service price.",
-      error: error.message
     });
   }
 });

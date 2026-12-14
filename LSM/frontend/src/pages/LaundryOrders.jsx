@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "../css/LaundryOrders.css";
+import API_URL from "../config/api";
 
 function LaundryOrders() {
   const [orders, setOrders] = useState([]);
@@ -9,6 +10,11 @@ function LaundryOrders() {
   const [staff, setStaff] = useState([]);
   const [services, setServices] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+
+  // VIEW ORDER DETAILS
+  const [viewingOrder, setViewingOrder] = useState(null);
+  const [viewOrderItems, setViewOrderItems] = useState([]);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   // SEARCH AND FILTER
   const [searchTerm, setSearchTerm] = useState("");
@@ -66,8 +72,8 @@ function LaundryOrders() {
   const fetchLaundryData = async () => {
     try {
       const [ordersResponse, itemsResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/laundry-orders"),
-        fetch("http://localhost:5000/api/laundry-orders/items"),
+        fetch(`${API_URL}/api/laundry-orders`),
+        fetch(`${API_URL}/api/laundry-orders/items`),
       ]);
 
       if (!ordersResponse.ok || !itemsResponse.ok) {
@@ -132,9 +138,9 @@ function LaundryOrders() {
           staffResponse,
           servicesResponse,
         ] = await Promise.all([
-          fetch("http://localhost:5000/api/customers"),
-          fetch("http://localhost:5000/api/staff"),
-          fetch("http://localhost:5000/api/services"),
+          fetch(`${API_URL}/api/customers`),
+          fetch(`${API_URL}/api/staff`),
+          fetch(`${API_URL}/api/services`),
         ]);
 
         if (
@@ -263,7 +269,7 @@ function LaundryOrders() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/laundry-orders",
+        `${API_URL}/api/laundry-orders`,
         {
           method: "POST",
           headers: {
@@ -290,7 +296,9 @@ function LaundryOrders() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || "Failed to add order.");
+        throw new Error(
+          result.error || result.message || "Failed to add order."
+        );
       }
 
       await fetchLaundryData();
@@ -325,14 +333,16 @@ function LaundryOrders() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/laundry-orders/${orderId}`,
+        `${API_URL}/api/laundry-orders/${orderId}`,
         { method: "DELETE" }
       );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || "Failed to delete order.");
+        throw new Error(
+          result.error || result.message || "Failed to delete order."
+        );
       }
 
       await fetchLaundryData();
@@ -346,6 +356,49 @@ function LaundryOrders() {
       console.error("Delete laundry order error:", error);
       alert("Failed to delete laundry order: " + error.message);
     }
+  };
+
+  // VIEW LAUNDRY ORDER DETAILS
+  const handleViewDetails = async (orderId) => {
+    setIsLoadingDetails(true);
+    setViewingOrder(null);
+    setViewOrderItems([]);
+
+    try {
+      const [orderResponse, itemsResponse] = await Promise.all([
+        fetch(`${API_URL}/api/laundry-orders/${orderId}`),
+        fetch(`${API_URL}/api/laundry-orders/${orderId}/items`),
+      ]);
+
+      const orderData = await orderResponse.json();
+      const itemsData = await itemsResponse.json();
+
+      if (!orderResponse.ok) {
+        throw new Error(
+          orderData.message || "Failed to fetch order details."
+        );
+      }
+
+      if (!itemsResponse.ok) {
+        throw new Error(
+          itemsData.message || "Failed to fetch order items."
+        );
+      }
+
+      setViewingOrder(orderData);
+      setViewOrderItems(itemsData);
+    } catch (error) {
+      console.error("View order details error:", error);
+      alert("Failed to load order details: " + error.message);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
+  // CLOSE VIEW DETAILS
+  const closeViewDetails = () => {
+    setViewingOrder(null);
+    setViewOrderItems([]);
   };
 
   // OPEN EDIT MODAL
@@ -384,7 +437,7 @@ function LaundryOrders() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/laundry-orders/${selectedOrder.id}`,
+        `${API_URL}/api/laundry-orders/${selectedOrder.id}`,
         {
           method: "PUT",
           headers: {
@@ -403,7 +456,9 @@ function LaundryOrders() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || "Failed to update order.");
+        throw new Error(
+          result.error || result.message || "Failed to update order."
+        );
       }
 
       await fetchLaundryData();
@@ -497,6 +552,14 @@ function LaundryOrders() {
                 <td className="num">{order.balance}</td>
 
                 <td className="actions-cell">
+                  <button
+                    type="button"
+                    className="order-action-btn"
+                    onClick={() => handleViewDetails(order.id)}
+                  >
+                    View
+                  </button>
+
                   <button
                     type="button"
                     className="order-action-btn btn-edit-order"
@@ -628,8 +691,17 @@ function LaundryOrders() {
                 setAddForm({ ...addForm, status: event.target.value })
               }
             >
-              {["Received", "Washing", "Drying", "Ready", "Released", "Cancelled"].map((status) => (
-                <option key={status} value={status}>{status}</option>
+              {[
+                "Received",
+                "Washing",
+                "Drying",
+                "Ready",
+                "Released",
+                "Cancelled",
+              ].map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
               ))}
             </select>
           </div>
@@ -645,7 +717,9 @@ function LaundryOrders() {
               <option value="">Select service</option>
               {services.map((service) => (
                 <option key={service.service_id} value={service.service_id}>
-                  {service.service_name} — ₱{Number(service.current_price).toFixed(2)} / {service.pricing_unit}
+                  {service.service_name} — ₱
+                  {Number(service.current_price).toFixed(2)} /{" "}
+                  {service.pricing_unit}
                 </option>
               ))}
             </select>
@@ -692,7 +766,11 @@ function LaundryOrders() {
             />
           </div>
 
-          <button className="btn btn-add form-submit" type="submit" disabled={isSaving}>
+          <button
+            className="btn btn-add form-submit"
+            type="submit"
+            disabled={isSaving}
+          >
             {isSaving ? "Saving..." : "Add Order"}
           </button>
         </form>
@@ -701,7 +779,10 @@ function LaundryOrders() {
       {/* EDIT LAUNDRY ORDER MODAL */}
       {selectedOrder && (
         <div className="edit-modal-overlay" onClick={closeEditModal}>
-          <div className="edit-modal" onClick={(event) => event.stopPropagation()}>
+          <div
+            className="edit-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="edit-modal-header">
               <h2>Edit Laundry Order</h2>
               <button
@@ -720,13 +801,19 @@ function LaundryOrders() {
                   <select
                     value={editForm.customer_id}
                     onChange={(event) =>
-                      setEditForm({ ...editForm, customer_id: event.target.value })
+                      setEditForm({
+                        ...editForm,
+                        customer_id: event.target.value,
+                      })
                     }
                     required
                   >
                     <option value="">Select customer</option>
                     {customers.map((customer) => (
-                      <option key={customer.customer_id} value={customer.customer_id}>
+                      <option
+                        key={customer.customer_id}
+                        value={customer.customer_id}
+                      >
                         {customer.full_name}
                       </option>
                     ))}
@@ -738,7 +825,10 @@ function LaundryOrders() {
                   <select
                     value={editForm.staff_id}
                     onChange={(event) =>
-                      setEditForm({ ...editForm, staff_id: event.target.value })
+                      setEditForm({
+                        ...editForm,
+                        staff_id: event.target.value,
+                      })
                     }
                     required
                   >
@@ -757,7 +847,10 @@ function LaundryOrders() {
                     type="datetime-local"
                     value={editForm.due_date}
                     onChange={(event) =>
-                      setEditForm({ ...editForm, due_date: event.target.value })
+                      setEditForm({
+                        ...editForm,
+                        due_date: event.target.value,
+                      })
                     }
                     required
                   />
@@ -768,11 +861,23 @@ function LaundryOrders() {
                   <select
                     value={editForm.status}
                     onChange={(event) =>
-                      setEditForm({ ...editForm, status: event.target.value })
+                      setEditForm({
+                        ...editForm,
+                        status: event.target.value,
+                      })
                     }
                   >
-                    {["Received", "Washing", "Drying", "Ready", "Released", "Cancelled"].map((status) => (
-                      <option key={status} value={status}>{status}</option>
+                    {[
+                      "Received",
+                      "Washing",
+                      "Drying",
+                      "Ready",
+                      "Released",
+                      "Cancelled",
+                    ].map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -785,7 +890,10 @@ function LaundryOrders() {
                     placeholder="Optional notes"
                     value={editForm.notes}
                     onChange={(event) =>
-                      setEditForm({ ...editForm, notes: event.target.value })
+                      setEditForm({
+                        ...editForm,
+                        notes: event.target.value,
+                      })
                     }
                   />
                 </div>
@@ -809,6 +917,121 @@ function LaundryOrders() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW ORDER DETAILS MODAL */}
+      {(isLoadingDetails || viewingOrder) && (
+        <div
+          className="edit-modal-overlay"
+          onClick={closeViewDetails}
+        >
+          <div
+            className="edit-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="edit-modal-header">
+              <h2>Laundry Order Details</h2>
+              <button
+                type="button"
+                className="edit-modal-close"
+                onClick={closeViewDetails}
+              >
+                &times;
+              </button>
+            </div>
+
+            {isLoadingDetails ? (
+              <p>Loading order details...</p>
+            ) : (
+              <>
+                <div className="edit-modal-grid">
+                  <p>
+                    <strong>Order ID:</strong> {viewingOrder.order_id}
+                  </p>
+
+                  <p>
+                    <strong>Customer:</strong>{" "}
+                    {customers.find(
+                      (c) =>
+                        Number(c.customer_id) ===
+                        Number(viewingOrder.customer_id)
+                    )?.full_name || "—"}
+                  </p>
+
+                  <p>
+                    <strong>Staff:</strong>{" "}
+                    {staff.find(
+                      (s) =>
+                        Number(s.staff_id) ===
+                        Number(viewingOrder.staff_id)
+                    )?.full_name || "—"}
+                  </p>
+
+                  <p>
+                    <strong>Status:</strong> {viewingOrder.status}
+                  </p>
+
+                  <p>
+                    <strong>Order Date:</strong>{" "}
+                    {viewingOrder.order_date
+                      ? new Date(viewingOrder.order_date).toLocaleString()
+                      : "—"}
+                  </p>
+
+                  <p>
+                    <strong>Due Date:</strong>{" "}
+                    {viewingOrder.due_date
+                      ? new Date(viewingOrder.due_date).toLocaleString()
+                      : "—"}
+                  </p>
+
+                  <p>
+                    <strong>Notes:</strong>{" "}
+                    {viewingOrder.notes || "No notes"}
+                  </p>
+                </div>
+
+                <h3>Order Items</h3>
+
+                <div className="table-wrap">
+                  <table className="wide-table">
+                    <thead>
+                      <tr>
+                        <th>Service</th>
+                        <th>Quantity</th>
+                        <th>Weight (kg)</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {viewOrderItems.map((item) => (
+                        <tr key={item.item_no}>
+                          <td>{item.service_name}</td>
+                          <td>{item.quantity}</td>
+                          <td>{item.weight_kg ?? "—"}</td>
+                          <td>
+                            {Number(item.unit_price).toFixed(2)}
+                          </td>
+                          <td>
+                            {Number(item.subtotal).toFixed(2)}
+                          </td>
+                        </tr>
+                      ))}
+
+                      {viewOrderItems.length === 0 && (
+                        <tr>
+                          <td colSpan="5">No order items found.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
