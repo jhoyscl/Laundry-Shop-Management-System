@@ -139,10 +139,6 @@ function Payments() {
         <h1>Payments</h1>
       </div>
 
-      <p className="subtitle">
-        Record and review payments made for laundry orders.
-      </p>
-
       <section className="summary-grid payments-summary">
         <article className="summary-card">
           <p>Total Payments</p>
