@@ -138,7 +138,6 @@ function Payments() {
       <div className="heading-row">
         <h1>Payments</h1>
       </div>
-
       <section className="summary-grid payments-summary">
         <article className="summary-card">
           <p>Total Payments</p>
